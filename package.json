@@ -1,0 +1,19 @@
+{
+  "name": "garden",
+  "version": "3.0.0",
+  "description": "",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --outfile=garden.js"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^6.0.2",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
