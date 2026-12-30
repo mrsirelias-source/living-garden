@@ -31,3 +31,14 @@ header,section,nav{transition:opacity .4s}
 #targets button:nth-child(-n+3){z-index:2}
 @media(min-aspect-ratio:1/1){section{background:linear-gradient(0deg,#020f0cea,transparent 95%);padding:16vh 0 6vh}h1{font-size:clamp(44px,9vh,94px)}h1 span{font-size:clamp(27px,5.4vh,58px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Phase 01 — time-controlled entrance; the existing inner scenes are untouched. */
+#skipIntro{display:none;margin-right:auto;font-size:13px;font-weight:550;min-height:44px;background:#0a1a13b8}
+.at-entrance #skipIntro:not([hidden]){display:inline-flex;align-items:center}
+.at-entrance #welcome{background:linear-gradient(transparent,rgba(5,22,15,calc(var(--shade,0)*.62)) 34%,rgba(6,23,15,var(--shade,0)));transition:opacity .55s}
+.at-entrance #welcome h1,.at-entrance #enter{animation:none;opacity:var(--reveal,0);transform:translateY(calc((1 - var(--reveal,0))*12px));transition:opacity .08s linear,transform .08s linear}
+.at-entrance #enter:disabled{pointer-events:none}
+.at-entrance #welcome.departing{opacity:0}
+.at-entrance #world{cursor:grab}
+.at-entrance #world:active{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){.at-entrance #welcome h1,.at-entrance #enter{transform:none;transition:none}}

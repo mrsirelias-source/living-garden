@@ -3,6 +3,7 @@ import {showLetter} from './letters.js';
 import {toggle} from './sound.js';
 import {draw,Flier} from './flight.js';
 import {screen} from './nature.js';
+import {Entrance} from './entrance.js';
 const $=s=>document.querySelector(s),canvas=$('canvas'),c=canvas.getContext('2d',{alpha:false}),seen=new Set(),motion=matchMedia('(prefers-reduced-motion: reduce)');
 let W,H,D,t=0,last=0,scene=0,old=0,changed=-10,pan=0,aim=0,pitch=0,up=0,press,active=-1,touch=-10,quality=(navigator.deviceMemory||6)<=3?0:1,auto=true;
 const {sin,cos,min,max}=Math,clamp=x=>max(-1,min(1,x)),lerp=(a,b,u)=>a+(b-a)*u;
@@ -14,8 +15,10 @@ function resize(){
  canvas.width=W*D;canvas.height=H*D;canvas.style.width=W+'px';canvas.style.height=H+'px';c.setTransform(D,0,0,D,0,0);
 }
 onresize=resize;resize();
-function mode(n){
- document.body.classList.remove('clean');old=scene;scene=n;changed=t;aim=up=0;
+function mode(n,arrival=false){
+ document.body.classList.remove('clean');old=scene;scene=n;changed=arrival?t-2:t;aim=up=0;
+ if(n===0){entrance.reset();pan=pitch=0;}
+ document.body.classList.toggle('at-entrance',n===0);
  $('#welcome').hidden=n!==0;$('nav').hidden=!n;$('#home').hidden=!n;
  $('#next').textContent=n===2?'В оранжерею':'Письмо от меня';
  $('#hint').textContent=n===2?'Вечерний сад':'Коснись цветка или бабочки';
@@ -28,13 +31,15 @@ function openNote(i){
  document.body.classList.remove('clean');active=i;touch=t;
  setTimeout(()=>{if(scene&&!$('#letter').open){showLetter(i,seen);$('#closeLetter').textContent=scene===2?'К вечернему пруду':'Вернуться в сад'}},motion.matches?0:430)
 }
-$('#enter').onclick=()=>mode(1);$('#home').onclick=()=>mode(0);$('#next').onclick=()=>mode(scene===2?1:2);
+const entrance=new Entrance({canvas,ctx:c,pics,complete:()=>mode(1,true)});
+$('#targets').hidden=true;document.body.classList.add('at-entrance');
+$('#enter').onclick=()=>entrance.start(motion.matches);$('#home').onclick=()=>mode(0);$('#next').onclick=()=>mode(scene===2?1:2);
 $('.close').onclick=$('#closeLetter').onclick=()=>$('#letter').close();
 $('#sound').onclick=()=>toggle($('#sound')).catch(()=>$('#sound').hidden=true);
 const garden=$('#world');
 garden.onpointerdown=e=>{press=[e.clientX,e.clientY,aim,up];if(e.target===canvas)canvas.setPointerCapture(e.pointerId)};
 garden.onpointermove=e=>{if(press){aim=clamp(press[2]+(e.clientX-press[0])*2/W);up=clamp(press[3]+(e.clientY-press[1])*2/H)}};
-canvas.onpointerup=e=>{if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<7)document.body.classList.toggle('clean')};
+canvas.onpointerup=e=>{if(scene&&press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<7)document.body.classList.toggle('clean')};
 window.onpointerup=window.onpointercancel=()=>press=null;
 window.onkeydown=e=>{
  if($('#letter').open)return;
@@ -66,6 +71,7 @@ function frame(now){
  stats=frames=0}}
  t+=min(.1,dt);if(motion.matches)t=0;
  pan+=(aim-pan)*.15;pitch+=(up-pitch)*.15;
+ if(scene===0){entrance.render({dt:Math.min(.1,dt),w:W,h:H,dpr:D,pan,pitch,q:quality,reduce:motion.matches});return;}
  let a=motion.matches?1:min(1,(t-changed)/1.48);a=a*a*(3-2*a);
  if(a<1||!ready(scene))view(old,1.08+.39*a,1);
  view(scene,1.08+.09*(1-a),a);
